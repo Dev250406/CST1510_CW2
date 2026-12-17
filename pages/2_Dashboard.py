@@ -4,6 +4,7 @@ Question: Which category has the highest average value for the selected numeric 
 """
 
 import streamlit as st
+from app_model.models import RepositoryCollection
 
 from app_model.db import connect_database
 from app_model.records import get_all_records
@@ -36,6 +37,12 @@ df = df[df[category].isin(chosen)].dropna(subset=[value])
 if df.empty:
     st.warning("No rows match these filters.")
     st.stop()
+
+collection = RepositoryCollection.from_dataframe(df)
+st.caption(
+    f"Loaded {len(collection)} repositories | "
+    f"Average stars: {collection.average_stars()}"
+)
 
 # Step 5 Exercise: find the category with the highest average
 avg_by_cat = df.groupby(category)[value].mean()
